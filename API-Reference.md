@@ -148,6 +148,8 @@ static void initializeAdnwSDK(void *vamp, const char *placementId, VAMPInitializ
 ~~~
 アプリ起動時にアドネットワークのSDKを初期化します。
 
+*1アプリに複数枠ある場合、広告枠の数ぶんinitializeAdnwSDKを実行する必要はありません。1アプリにつき1回だけ実行してください。
+
 |引数|説明|
 |:-:|:--|
 |vamp|initVAMPメソッドによって取得したVAMPオブジェクトを指定します|

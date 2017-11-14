@@ -26,11 +26,11 @@
 
 - Android SDK
 	
-	[https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v1.2.5](https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v1.2.5)
+	[https://github.com/AdGeneration/VAMP-Android-SDK/releases](https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v2.0.0)
 	
 - iOS SDK
 	
-	[https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/1.2.6](https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/1.2.6)
+	[https://github.com/AdGeneration/VAMP-iOS-SDK/releases](https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/2.0.0)
 
 #### VAMPCocos2dx.zipファイルの内容
 
@@ -70,7 +70,8 @@
     	android:name="com.applovin.adview.AppLovinInterstitialActivity"
 		android:configChanges="orientation|screenSize" />
 	<activity
-		android:name="com.applovin.adview.AppLovinConfirmationActivity" />
+		android:name="com.applovin.adview.AppLovinConfirmationActivity"
+		android:configChanges="orientation|screenSize" />
 	<!--maio-->
 	<activity
 		android:name="jp.maio.sdk.android.AdFullscreenActivity"
@@ -85,10 +86,6 @@
 			<category android:name="android.intent.category.BROWSABLE" />
 		</intent-filter>
 	</activity>
-	<!--ADGPlayer-->
-	<activity
-		android:name="jp.supership.adgplayer.ADGPlayerActivity"
-		android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" />
 	<!--FAN-->
 	<activity 
 		android:name="com.facebook.ads.AudienceNetworkActivity"
@@ -97,16 +94,6 @@
     ~~~
 
 1. VAMPCocos2dx-[Version].jarをlibsフォルダに入れる
-
-	jarをうまく認識してくれない場合はapp-levelのbuild.gradleに
-	
-	```
-	dependencies {
-		〜省略〜
-		compile files('libs/VAMPCocos2dx-[Version].jar')
-	}
-	```
-	を追記してみてください。
 	
 1. VAMPConnection.hおよびVAMPConnection.cppをClassesフォルダに入れる
 	
