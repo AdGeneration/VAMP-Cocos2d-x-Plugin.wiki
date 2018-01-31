@@ -146,13 +146,13 @@ static void initializeAdnwSDK(void *vamp, const char *placementId)
 ~~~c++
 static void initializeAdnwSDK(void *vamp, const char *placementId, VAMPInitializeState state, int duration)
 ~~~
-アプリ起動時にアドネットワークのSDKを初期化します。
+アプリ起動時などのタイミングでアドネットワーク側のSDKを初期化しておきたいときに使います。
 
 *1アプリに複数枠ある場合、広告枠の数ぶんinitializeAdnwSDKを実行する必要はありません。1アプリにつき1回だけ実行してください。
 
 |引数|説明|
 |:-:|:--|
-|vamp|initVAMPメソッドによって取得したVAMPオブジェクトを指定します|
+|vamp|~~initVAMPメソッドによって取得したVAMPオブジェクトを指定します~~<br>常にNULLを指定します(v2.0.3以降)|
 |placementId|広告枠IDを指定します|
 |state|[VAMPInitializeState](#vampinitializestate)を参照してください|
 |duration|アドネットワークのSDKを初期化する間隔を秒単位で指定します。最小4秒、最大60秒。デフォルトは10秒|
@@ -185,11 +185,12 @@ static void show(void *vamp)
 ~~~c++
 static void clearLoaded(void *vamp)
 ~~~
-準備済みの広告をクリアし、再度loadを実行することが可能になります。clearLoadedを実行した後、再度loadをしなければshowはできません。(Androidのみ対応)
+準備済みの広告をクリアし、再度loadを実行することが可能になります。clearLoadedを実行した後、再度loadをしなければshowはできません。~~(Androidのみ対応)~~
 
 ※onVampFail()、onVampClose()、onVampExpired()を受け取ると、loadが可能になります。
 
-※iOS版は未実装です。実行しても何もしません。
+※v2.0.3からiOS版も対応しました。
+~~※iOS版は未実装です。実行しても何もしません。~~
 ***
 
 #### setVAMPConnectionListener

@@ -8,8 +8,8 @@
 |             |ver.          |
 |:-----------:|:------------:|
 |cocos2d-x    |3.15.1        |
-|Xcode        |9.0           |
-|AndroidStudio|2.3.3         |
+|Xcode        |9.2           |
+|AndroidStudio|3.0           |
 |Android NDK  |r14b          |
 
 #### 対応OSバージョン
@@ -24,13 +24,13 @@
 	
 	[https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases](https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases)
 
-- Android SDK
+- VAMP Android SDK
 	
-	[https://github.com/AdGeneration/VAMP-Android-SDK/releases](https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v2.0.0)
+	[https://github.com/AdGeneration/VAMP-Android-SDK/releases](https://github.com/AdGeneration/VAMP-Android-SDK/releases/)
 	
-- iOS SDK
+- VAMP iOS SDK
 	
-	[https://github.com/AdGeneration/VAMP-iOS-SDK/releases](https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/2.0.0)
+	[https://github.com/AdGeneration/VAMP-iOS-SDK/releases](https://github.com/AdGeneration/VAMP-iOS-SDK/releases/)
 
 #### VAMPCocos2dx.zipファイルの内容
 
@@ -232,19 +232,19 @@ bool SampleScene::init() {
     // VAMPリスナーを登録します
     VAMPConnection::setVAMPConnectionListener(this);
     
-    this->vampObject = NULL;
+    // VAMPネイティブインタフェースを初期化し、メンバ変数に格納します
+    this->vampObject = VAMPConnection::initVAMP(this->placementId.c_str());
     
     // loadボタンの実装
     auto loadButton = ui::Button::create();
     ...テクスチャの設定、位置の設定など...
     loadButton->addTouchEventListener([&](Ref *pSender, ui::Widget::TouchEventType type) {
-        
+    
         if (type == ui::Widget::TouchEventType::ENDED) {
-            // VAMPネイティブインタフェースを初期化し、メンバ変数に格納します
-            this->vampObject = VAMPConnection::initVAMP(this->placementId.c_str());
-            
-            // リワード広告の読み込みを開始します
-            VAMPConnection::load(this->vampObject);
+            if (!VAMPConnection::isReady(this->vampObject)) {
+                // リワード広告の読み込みを開始します
+                VAMPConnection::load(this->vampObject);
+            }
         }
     });
     this->addChild(loadButton);
@@ -284,22 +284,23 @@ void SampleScene::onExit() {
 // VAMPConnectionListenerの実装
 //
 
-// 広告のロードが完了して表示可能状態になったときに通知されます
+// ロードが完了し、広告表示できる状態になったた時に通知されます
 void SampleScene::onVampReceive(const char *placementId, const char *adnwName) {
 	// Something to do
 }
 
-// インセンティブ付与可能になったときに通知されます
+// インセンティブ付与可能になったタイミングで通知されます
 void SampleScene::onVampComplete(const char *placementId, const char *adnwName) {
 	// Something to do
 }
 
-// 広告が閉じられたときに通知されます
+// 広告が閉じられた時に通知されます。
+// ユーザキャンセルなども含まれるのため、インセンティブ付与はonVampCompleteで判定してください
 void SampleScene::onVampClose(const char *placementId, const char *adnwName) {
 	// Something to do
 }
 
-// エラーが発生したときに通知されます
+// 広告のロード時や表示時にエラーが発生した時に通知されます
 void SampleScene::onVampFail(const char *placementId, int errorCode, const char *errorMsg) {
 	// Something to do
 }
@@ -310,12 +311,12 @@ void SampleScene::onVampExpired(const char *placementId) {
 	// Something to do
 }
 
-// アドネットワークごとの広告取得が開始されたときに通知されます
+// アドネットワークごとの広告取得が開始された時に通知されます
 void SampleScene::onVampLoadStart(const char *placementId, const char *adnwName) {
 	// Something to do
 }
 
-// アドネットワークごとの広告取得結果が通知されます(成功/失敗どちらでも)
+// アドネットワークごとの広告取得結果が通知されます(成功/失敗どちらも通知)
 // この通知をもとにshowしないようにしてください。showする判定はonVampReceiveを受け取ったタイミングで判断してください
 void SampleScene::onVampLoadResult(const char *placementId, bool success, const char *adnwName, const char *msg) {
 	// Something to do
@@ -348,7 +349,7 @@ bool SampleScene::init() {
 ~~~
 
 ### 初期化メディエーション
-アプリ起動時にアドネットワークのSDKを初期化します。
+アプリ起動時などのタイミングでアドネットワーク側のSDKを初期化しておきたいときに使います。
 
 <実装例>
 
@@ -366,9 +367,8 @@ bool FirstScene::init() {
 #elif (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
     const char *placementId = "*****";	// iOS用
 #endif
-    void *vampObject = VAMPConnection::initVAMP(placementId);
     int duration = 5;
-    VAMPConnection::initializeAdnwSDK(vampObject, placementId, VAMPConnection::VAMPInitializeState::WiFiOnly, duration);
+    VAMPConnection::initializeAdnwSDK(NULL, placementId, VAMPConnection::VAMPInitializeState::WiFiOnly, duration);
 
     ...省略...
     
