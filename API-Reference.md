@@ -10,6 +10,7 @@
 		- [supportedOSVersion](#supportedosversion)
 		- [isSupprtedOSVersion](#issupportedosversion)
 		- [getCountryCode](#getcountrycode)
+		- [setTargeting](#settargeting)
 		- [initVAMP](#initvamp)
 		- [finVAMP](#finvamp)
 		- [initializeAdnwSDK](#initializeadnwsdk)
@@ -121,6 +122,13 @@ static void getCountryCode()
 結果はVAMPGetCountryCodeListenerを通じて返却されます。
 このメソッドを呼び出す前にsetVAMPGetCountryCodeListenerメソッドでリスナーを登録してください。
 ***
+
+#### setTargeting
+~~~c++
+static void setTargeting(const Targeting &targeting)
+~~~
+ユーザ属性を指定します。
+実装方法はIntegration Guideを参照してください。
 
 #### initVAMP
 ~~~c++

@@ -22,15 +22,14 @@
 ## 1. VAMPCocos2dxプラグインとVAMPを含めた各社アドネットワークのSDKをダウンロード
 - VAMP Cocos2d-x Plugin
 	
-	[https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases](https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases)
-
+	https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases/tag/v2.0.4
+	
 - VAMP Android SDK
 	
-	[https://github.com/AdGeneration/VAMP-Android-SDK/releases](https://github.com/AdGeneration/VAMP-Android-SDK/releases/)
-	
+	https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v2.0.4	
 - VAMP iOS SDK
 	
-	[https://github.com/AdGeneration/VAMP-iOS-SDK/releases](https://github.com/AdGeneration/VAMP-iOS-SDK/releases/)
+	https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/2.0.4
 
 #### VAMPCocos2dx.zipファイルの内容
 
@@ -384,6 +383,26 @@ bool FirstScene::init() {
 - WiFiOnly: ネット接続環境がキャリア回線の時はアドネットワークを初期化せず、WiFiの時のみアドネットワーク全てを初期化
 
 durationは複数のアドネットワークSDKを初期化する際の実行する間隔を指定できます。間隔は4秒〜60秒で設定できます。デフォルトは10秒です。
+
+### ユーザ属性ターゲティング
+アドネットワークSDKのユーザ属性ターゲティング機能と連携することが可能です。
+
+<実装例>
+
+~~~c++
+auto targeting = VAMPConnection::Targeting();
+
+// 性別をセットします (Unknown/Male/Female)
+targeting.gender = VAMPConnection::Gender::Female;
+
+// 誕生日をセットします
+targeting.birthday.year = 1980;		// 年(西暦)
+targeting.birthday.month = 2;		// 月
+targeting.birthday.day = 20;		// 日
+
+VAMPConnection::setTargeting(targeting);
+~~~
+対応アドネットワーク: AdMob, nend(v4.0.3以降)
 
 ## 5. 注意事項
 [Android向けの注意事項](https://github.com/AdGeneration/VAMP-Android-SDK/wiki/VAMP-Android-SDK-Manual#9-%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85)
