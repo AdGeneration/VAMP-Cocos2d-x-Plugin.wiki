@@ -8,8 +8,8 @@
 |             |ver.          |
 |:-----------:|:------------:|
 |cocos2d-x    |3.15.1        |
-|Xcode        |9.2           |
-|AndroidStudio|3.0           |
+|Xcode        |9.3.1         |
+|AndroidStudio|3.1.3         |
 |Android NDK  |r14b          |
 
 #### 対応OSバージョン
@@ -22,14 +22,14 @@
 ## 1. VAMPCocos2dxプラグインとVAMPを含めた各社アドネットワークのSDKをダウンロード
 - VAMP Cocos2d-x Plugin
 	
-	https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases/tag/v2.0.4
+	https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases/tag/v3.0.4
 	
 - VAMP Android SDK
 	
-	https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v2.0.4	
+	https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v3.0.4	
 - VAMP iOS SDK
 	
-	https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/2.0.4
+	https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/3.0.4
 
 #### VAMPCocos2dx.zipファイルの内容
 
@@ -65,31 +65,35 @@
     
     ~~~xml
     <!--AppLovin-->
-    <activity
-    	android:name="com.applovin.adview.AppLovinInterstitialActivity"
+	<activity
+		android:name="com.applovin.adview.AppLovinInterstitialActivity"
 		android:configChanges="orientation|screenSize" />
 	<activity
 		android:name="com.applovin.adview.AppLovinConfirmationActivity"
 		android:configChanges="orientation|screenSize" />
-	<!--maio-->
-	<activity
-		android:name="jp.maio.sdk.android.AdFullscreenActivity"
-		android:label="maiosdk"
-		android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
-		android:hardwareAccelerated="true"
-		android:theme="@android:style/Theme.NoTitleBar.Fullscreen" >
-		<intent-filter>
-			<data android:scheme="jp.maio.sdk.android"/>
-			<action android:name="android.intent.action.VIEW" />
-			<category android:name="android.intent.category.DEFAULT" />
-			<category android:name="android.intent.category.BROWSABLE" />
-		</intent-filter>
-	</activity>
+
 	<!--FAN-->
-	<activity 
+	<activity
 		android:name="com.facebook.ads.AudienceNetworkActivity"
 		android:configChanges="keyboardHidden|orientation|screenSize"
 		android:hardwareAccelerated="true" />
+
+	<!--Mintegral-->
+	<activity
+		android:name="com.mobvista.msdk.reward.player.MVRewardVideoActivity"
+		android:configChanges="orientation|keyboardHidden|screenSize"
+		android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
+	<!--MoPub-->
+	<activity
+		android:name="com.mopub.common.MoPubBrowser"
+		android:configChanges="keyboardHidden|orientation|screenSize" />
+	<activity
+		android:name="com.mopub.mobileads.RewardedMraidActivity"
+		android:configChanges="keyboardHidden|orientation|screenSize" />
+	<activity
+		android:name="com.mopub.mobileads.MraidVideoPlayerActivity"
+		android:configChanges="keyboardHidden|orientation|screenSize" />
     ~~~
 
 1. VAMPCocos2dx-[Version].jarをlibsフォルダに入れる
@@ -180,8 +184,8 @@ SampleScene.h
 // ヘッダファイルをインクルードします
 #include "VAMPConnection.h"
 
-// VAMPConnectionListenerクラスを継承します
-class SampleScene : public cocos2d::Scene, public VAMPConnectionListener
+// VAMPListenerクラスを継承します
+class SampleScene : public cocos2d::Scene, public vamp::VAMPListener
 {
 public:
     static cocos2d::Scene *createScene();
@@ -193,27 +197,39 @@ public:
     
 private:
     // VAMPオブジェクト
-    void *vampObject;
+    vamp::VAMPCocosSDK *vamp;
     // 広告枠ID
     std::string placementId;
     
     //
-    // オーバーライドするVAMPConnectionListenerクラスのメソッド
+    // オーバーライドするVAMPListenerクラスのメソッド
     //
     
     virtual void onVampReceive(const char *placementId, const char *adnwName);
+
     virtual void onVampComplete(const char *placementId, const char *adnwName);
+
     virtual void onVampClose(const char *placementId, const char *adnwName);
-    virtual void onVampFail(const char *placementId, int errorCode, const char *errorMsg);
+
+    virtual void onVampFailedToLoad(const char *placementId, int errorCode);
+
+    virtual void onVampFailedToShow(const char *placementId, int errorCode);
+
     virtual void onVampExpired(const char *placementId);
+
     virtual void onVampLoadStart(const char *placementId, const char *adnwName);
-    virtual void onVampLoadResult(const char *placementId, bool success, const char *adnwName, const char *msg);
+
+    virtual void
+    onVampLoadResult(const char *placementId, bool success, const char *adnwName, const char *msg);
 };
 ~~~
 
 SampleScene.cpp
 
 ~~~c++
+// vamp名前空間
+using namespace vamp;
+
 ...省略...
 
 bool SampleScene::init() {
@@ -229,10 +245,10 @@ bool SampleScene::init() {
 #endif
     
     // VAMPリスナーを登録します
-    VAMPConnection::setVAMPConnectionListener(this);
+    VAMPCocosSDK::setVAMPListener(this);
     
     // VAMPネイティブインタフェースを初期化し、メンバ変数に格納します
-    this->vampObject = VAMPConnection::initVAMP(this->placementId.c_str());
+    this->vamp = new VAMPCocosSDK(this->placementId.c_str());
     
     // loadボタンの実装
     auto loadButton = ui::Button::create();
@@ -240,9 +256,9 @@ bool SampleScene::init() {
     loadButton->addTouchEventListener([&](Ref *pSender, ui::Widget::TouchEventType type) {
     
         if (type == ui::Widget::TouchEventType::ENDED) {
-            if (!VAMPConnection::isReady(this->vampObject)) {
+            if (!this->vamp->isReady()) {
                 // リワード広告の読み込みを開始します
-                VAMPConnection::load(this->vampObject);
+                this->vamp->load();
             }
         }
     });
@@ -255,9 +271,9 @@ bool SampleScene::init() {
         
         if (type == ui::Widget::TouchEventType::ENDED) {
             // 広告表示の準備ができているか判定します
-            if (VAMPConnection::isReady(this->vampObject)) {
+            if (this->vamp->isReady()) {
                 // リワード広告を表示します
-                VAMPConnection::show(this->vampObject);
+                this->vamp->show();
             }
         }
     });
@@ -271,16 +287,17 @@ void SampleScene::onExit() {
     
     // 終了処理
     
-    if (VAMPConnection::finVAMP(vampObject)) {
-        vampObject = NULL;
+    if (this->vamp != NULL) {
+        delete this->vamp;
+        this->vamp = NULL;
     }
     
     // VAMPリスナーを解除します
-    VAMPConnection::setVAMPConnectionListener(NULL);
+	VAMPCocosSDK::setVAMPListener(NULL);
 }
 
 //
-// VAMPConnectionListenerの実装
+// VAMPListenerの実装
 //
 
 // ロードが完了し、広告表示できる状態になったた時に通知されます
@@ -299,8 +316,13 @@ void SampleScene::onVampClose(const char *placementId, const char *adnwName) {
 	// Something to do
 }
 
-// 広告のロード時や表示時にエラーが発生した時に通知されます
-void SampleScene::onVampFail(const char *placementId, int errorCode, const char *errorMsg) {
+// 広告のロード時に発生したエラーが通知されます
+void VideoSingle1Scene::onVampFailedToLoad(const char *placementId, int errorCode) {
+	// Something to do
+}
+
+// 広告の表示時に発生したエラーが通知されます
+void VideoSingle1Scene::onVampFailedToShow(const char *placementId, int errorCode) {
 	// Something to do
 }
 
@@ -330,16 +352,18 @@ void SampleScene::onVampLoadResult(const char *placementId, bool success, const 
 <実装例>
 
 ~~~c++
+using namespace vamp;
+
 bool SampleScene::init() {
     if (!Scene::init()) {
         return false;
     }
     
     // テストモードのON/OFFを設定します。ON:true OFF:false
-    VAMPConnection::setTestMode(true);
+    VAMPCocosSDK::setTestMode(true);
     
     // デバッグモードのON/OFFを設定します。ON:true OFF:false
-    VAMPConnection::setDebugMode(true);
+    VAMPCocosSDK::setDebugMode(true);
     
     ...省略...
     
@@ -353,6 +377,8 @@ bool SampleScene::init() {
 <実装例>
 
 ~~~c++
+using namespace vamp;
+
 bool FirstScene::init() {
     if (!Scene::init()) {
         return false;
@@ -367,7 +393,7 @@ bool FirstScene::init() {
     const char *placementId = "*****";	// iOS用
 #endif
     int duration = 5;
-    VAMPConnection::initializeAdnwSDK(NULL, placementId, VAMPConnection::VAMPInitializeState::WiFiOnly, duration);
+    VAMPCocosSDK::initializeAdnwSDK(placementId, InitializeStateWiFiOnly, 5);
 
     ...省略...
     
@@ -377,34 +403,23 @@ bool FirstScene::init() {
 
 初期化メディエーションには4つのモードがあります。
 
-- All: 全てのアドネットワークを初期化
-- Weight: 配信比率が高いものを1つ初期化
-- Auto: ネット接続環境がWi-FiならAll、それ以外ならWeightと同じ
-- WiFiOnly: ネット接続環境がキャリア回線の時はアドネットワークを初期化せず、WiFiの時のみアドネットワーク全てを初期化
+- InitializeStateAll: 全てのアドネットワークを初期化
+- InitializeStateWeight: 配信比率が高いものを1つ初期化
+- InitializeStateAuto: ネット接続環境がWi-FiならAll、それ以外ならWeightと同じ
+- InitializeStateWiFiOnly: ネット接続環境がキャリア回線の時はアドネットワークを初期化せず、WiFiの時のみアドネットワーク全てを初期化
 
 durationは複数のアドネットワークSDKを初期化する際の実行する間隔を指定できます。間隔は4秒〜60秒で設定できます。デフォルトは10秒です。
 
-### ユーザ属性ターゲティング
-アドネットワークSDKのユーザ属性ターゲティング機能と連携することが可能です。
-
-<実装例>
-
-~~~c++
-auto targeting = VAMPConnection::Targeting();
-
-// 性別をセットします (Unknown/Male/Female)
-targeting.gender = VAMPConnection::Gender::Female;
-
-// 誕生日をセットします
-targeting.birthday.year = 1980;		// 年(西暦)
-targeting.birthday.month = 2;		// 月
-targeting.birthday.day = 20;		// 日
-
-VAMPConnection::setTargeting(targeting);
-~~~
-対応アドネットワーク: AdMob, nend(v4.0.3以降)
-
 ## 5. 注意事項
+### Android
 [Android向けの注意事項](https://github.com/AdGeneration/VAMP-Android-SDK/wiki/VAMP-Android-SDK-Manual#9-%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85)
 
+### iOS
+#### MoPub SDKの導入について
+MoPub SDKの導入の仕方については以下のサイトを参照してください。  
+https://developers.mopub.com/docs/ios/getting-started/  
+なお、アプリケーションがManual Reference Counting (MRC)を利用している場合は、[For Applications that use MRC](https://developers.mopub.com/docs/ios/getting-started/#for-applications-that-use-mrc)を参考にプロジェクトの設定を修正してください。
+
+
+#### その他
 [iOS向けの注意事項](https://github.com/AdGeneration/VAMP-iOS-SDK/wiki/VAMP-iOS-Integration-Guide#9-%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85)
