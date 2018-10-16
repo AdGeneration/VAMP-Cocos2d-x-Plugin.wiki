@@ -17,7 +17,7 @@
 |             |ver.          |
 |:-----------:|:------------:|
 |iOS	       |8.0+          |
-|Android	    |4.1+          |
+|Android	    |5.0+          |
 
 ## 1. VAMPCocos2dxプラグインとVAMPを含めた各社アドネットワークのSDKをダウンロード
 - VAMP Cocos2d-x Plugin
