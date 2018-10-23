@@ -16,20 +16,20 @@
 
 |             |ver.          |
 |:-----------:|:------------:|
-|iOS	       |8.0+          |
+|iOS	       |9.0+          |
 |Android	    |5.0+          |
 
 ## 1. VAMPCocos2dxプラグインとVAMPを含めた各社アドネットワークのSDKをダウンロード
 - VAMP Cocos2d-x Plugin
 	
-	https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases/tag/v3.0.4
+	https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases
 	
 - VAMP Android SDK
 	
-	https://github.com/AdGeneration/VAMP-Android-SDK/releases/tag/v3.0.4	
+	https://github.com/AdGeneration/VAMP-Android-SDK/releases	
 - VAMP iOS SDK
 	
-	https://github.com/AdGeneration/VAMP-iOS-SDK/releases/tag/3.0.4
+	https://github.com/AdGeneration/VAMP-iOS-SDK/releases
 
 #### VAMPCocos2dx.zipファイルの内容
 
