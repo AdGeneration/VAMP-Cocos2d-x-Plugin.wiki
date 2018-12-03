@@ -277,6 +277,8 @@ IPから国を判別できなかった、リクエストがタイムアウトし
 ***
 
 #### initializeAdnwSDK
+**Deprecated**
+
 ~~~c++
 static void initializeAdnwSDK(const char *placementId)
 static void initializeAdnwSDK(const char *placementId, InitializeState state, int duration)
@@ -474,7 +476,7 @@ VAMPCocosSDK::getCountryCodeメソッドの結果を受け取るインタフェ�
 virtual void onVampGetCountryCode(const char *countryCode)
 ~~~
 VAMPCocosSDK::getCountryCodeメソッドの取得結果が通知されます。
-         
+​         
 |Parameters||
 |:--|:--|
 |countryCode|2文字の国コード（JP、USなど[ISO3166-1](https://ja.wikipedia.org/wiki/ISO_3166-1)）。IPから国を判別できなかった、リクエストがタイムアウトしたなど、正常に値が返せないケースは**"99"**|

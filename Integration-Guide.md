@@ -5,12 +5,12 @@
 
 #### 動作確認環境
 
-|             |ver.          |
-|:-----------:|:------------:|
-|cocos2d-x    |3.15.1        |
-|Xcode        |9.3.1         |
-|AndroidStudio|3.1.3         |
-|Android NDK  |r14b          |
+|               |  ver.  |
+| :-----------: | :----: |
+|   cocos2d-x   | 3.15.1 |
+|     Xcode     |  10.0  |
+| AndroidStudio | 3.2.1  |
+|  Android NDK  |  r14b  |
 
 #### 対応OSバージョン
 
@@ -59,10 +59,10 @@
 	<uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="18"/>
-    ~~~
-    
+	~~~
+  
     以下のActivityを追加します。
-    
+  
     ~~~xml
     <!--AppLovin-->
 	<activity
@@ -370,45 +370,6 @@ bool SampleScene::init() {
     return true;
 }
 ~~~
-
-### 初期化メディエーション
-アプリ起動時などのタイミングでアドネットワーク側のSDKを初期化しておきたいときに使います。
-
-<実装例>
-
-~~~c++
-using namespace vamp;
-
-bool FirstScene::init() {
-    if (!Scene::init()) {
-        return false;
-    }
-    
-    ...省略...
-        
-    // 広告枠IDをセットしてください
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
-    const char *placementId = "*****";	// Android用
-#elif (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
-    const char *placementId = "*****";	// iOS用
-#endif
-    int duration = 5;
-    VAMPCocosSDK::initializeAdnwSDK(placementId, InitializeStateWiFiOnly, 5);
-
-    ...省略...
-    
-    return true;
-}
-~~~
-
-初期化メディエーションには4つのモードがあります。
-
-- InitializeStateAll: 全てのアドネットワークを初期化
-- InitializeStateWeight: 配信比率が高いものを1つ初期化
-- InitializeStateAuto: ネット接続環境がWi-FiならAll、それ以外ならWeightと同じ
-- InitializeStateWiFiOnly: ネット接続環境がキャリア回線の時はアドネットワークを初期化せず、WiFiの時のみアドネットワーク全てを初期化
-
-durationは複数のアドネットワークSDKを初期化する際の実行する間隔を指定できます。間隔は4秒〜60秒で設定できます。デフォルトは10秒です。
 
 ## 5. 注意事項
 ### Android
