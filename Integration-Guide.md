@@ -49,52 +49,7 @@
 ## 2. Androidの設定
 1. はじめに[VAMP-Android-SDK実装マニュアル](https://github.com/AdGeneration/VAMP-Android-SDK/wiki/VAMP-Android-SDK-Manual)に従って、VAMPおよび各アドネットワークのSDKをセットアップ
 
-	[2.接続先アドネットワークSDKのインストール]まで実施します。
-
-1. AndroidManifest.xmlの設定
-
-	以下のPermissionを追加します。
-	
-	~~~xml
-	<uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="18"/>
-	~~~
-  
-    以下のActivityを追加します。
-  
-    ~~~xml
-    <!--AppLovin-->
-	<activity
-		android:name="com.applovin.adview.AppLovinInterstitialActivity"
-		android:configChanges="orientation|screenSize" />
-	<activity
-		android:name="com.applovin.adview.AppLovinConfirmationActivity"
-		android:configChanges="orientation|screenSize" />
-
-	<!--FAN-->
-	<activity
-		android:name="com.facebook.ads.AudienceNetworkActivity"
-		android:configChanges="keyboardHidden|orientation|screenSize"
-		android:hardwareAccelerated="true" />
-
-	<!--Mintegral-->
-	<activity
-		android:name="com.mobvista.msdk.reward.player.MVRewardVideoActivity"
-		android:configChanges="orientation|keyboardHidden|screenSize"
-		android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
-
-	<!--MoPub-->
-	<activity
-		android:name="com.mopub.common.MoPubBrowser"
-		android:configChanges="keyboardHidden|orientation|screenSize" />
-	<activity
-		android:name="com.mopub.mobileads.RewardedMraidActivity"
-		android:configChanges="keyboardHidden|orientation|screenSize" />
-	<activity
-		android:name="com.mopub.mobileads.MraidVideoPlayerActivity"
-		android:configChanges="keyboardHidden|orientation|screenSize" />
-    ~~~
+	[3. AndroidManifest.xmlの設定]まで実施します。
 
 1. VAMPCocos2dx-[Version].jarをlibsフォルダに入れる
 	
