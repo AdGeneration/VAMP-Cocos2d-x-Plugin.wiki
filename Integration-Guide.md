@@ -8,8 +8,8 @@
 |               |  ver.  |
 | :-----------: | :----: |
 |   cocos2d-x   | 3.15.1 |
-|     Xcode     |  10.0  |
-| AndroidStudio | 3.2.1  |
+|     Xcode     |  10.1  |
+| AndroidStudio | 3.1.4  |
 |  Android NDK  |  r14b  |
 
 #### 対応OSバージョン
