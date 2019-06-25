@@ -164,7 +164,7 @@ static void setDebugMode(bool isDebugEnabled)
 ログを詳細に出力するデバッグモードを設定します。  
 各アドネットワークのデバッグモードと連動します。  
 対象（Android）: RTB、AppLovin、nend（manifestに追記が必要）、Tapjoy、UnityAds、Mintegral  
-対象（iOS）: RTB、AppLovin、FAN、nend、UnityAds、Vungle、Tapjoy
+対象（iOS）: RTB、AppLovin、FAN、nend、UnityAds、Vungle、Tapjoy、TikTok
 デフォルト（設定していない場合）はfalseです。
 
 |Parameters||
@@ -619,7 +619,7 @@ static void setCoppaChildDirected(bool childDirected);
 COPPA、GDPRでは特定の年齢未満のユーザに対するデータの取り扱いについていくつかの義務が課せられています。  
 これらの対象の国のユーザが特定の年齢未満の場合にはYESを設定してください。  
 以下のアドネットワークの特定の年齢未満のユーザからのアクセスかどうかを設定する機能と連動します。  
-(AdMob、FAN、AppLovin、Tapjoy)  
+(AdMob、FAN、Tapjoy)  
 ※ v3.1.3から[setChildDirected](#setchilddirected)が追加されたので非推奨
 
 |Parameters||
@@ -648,7 +648,7 @@ static void setChildDirected(bool childDirected);
 COPPA、GDPRでは特定の年齢未満のユーザに対するデータの取り扱いについていくつかの義務が課せられています。  
 これらの対象の国のユーザが特定の年齢未満の場合にはYESを設定してください。  
 以下のアドネットワークの特定の年齢未満のユーザからのアクセスかどうかを設定する機能と連動します。  
-(AdMob、FAN、AppLovin、Tapjoy)
+(AdMob、FAN、Tapjoy)
 
 |Parameters||
 |:--|:--|
