@@ -1,7 +1,6 @@
 # API Reference
 
 ## C++ Docs for Android and iOS
-### v3 API
 
 - vamp namespace
 	- Class
@@ -17,13 +16,12 @@
 				- [sdkVersion](#sdkversion)
 				- [supportedOSVersion](#supportedosversion)
 				- [isSupprtedOSVersion](#issupportedosversion)
-				- [getCountryCode](#getcountrycode)
 				- [preload](#preload)
 				- [load](#load)
 				- [isReady](#isready)
 				- [show](#show)
 				- [setVAMPListener](#setvamplistener)
-				- [setGetCountryCodeListener](#setgetcountrycodelistener)
+				- [getLoation](#getlocation)
 		- [VAMPListener](#vamplistener)
 			- Methods
 				- [onVampReceive](#onvampreceive)
@@ -34,12 +32,9 @@
 				- [onVampExpired](#onvampexpired)
 				- [onVampLoadStart](#onvamploadstart)
 				- [onVampLoadResult](#onvamploadresult)
-		- [GetCountryCodeListener](#getcountrycodelistener)
-			- Methods
-				- [onVampGetCountryCode](#onvampgetcountrycode)
 		- [ConfigurationManager](#configurationmanager)
 			- Methods
-				- [setConfiguration](#setconfiguration) 
+				- [setConfiguration](#setconfiguration)
 	- Struct
 		- [Configuration](#configuration)
 			- Members
@@ -48,8 +43,18 @@
 				- [playerAlertBodyText](#playeralertbodytext)
 				- [playerAlertCloseButtonText](#playeralertclosebuttontext)
 				- [playerAlertContinueButtonText](#playeralertcontinuebuttontext)
+		- [Location](#location)
+			- Members
+				- [countryCode](#countrycode)
+				- [region](#region)
+		- [Ad](#ad)
+			- Members
+				- [placementId](#placementid)
+				- [adnwName](#adnwname)
+				- [seqId](#seqid)
 	- Enum
 		- [Error](#error)
+
 - vamp::targeting namespace
 	- Class
 		- [TargetingManager](#targetingmanager)
@@ -69,19 +74,13 @@
 		- [Gender](#gender)
 - vamp::privacy namespace
 	- Class
-		- [UserConsentListener](#userconsentlistener)
-			- Methods
-				- [onVampUserConsentRequired](#onvampuserconsentrequired)
 		- [PrivacySettings](#privacysettings)
 			- Methods
 				- [setUserConsent](#setuserconsent)
 				- [isEUAccess](#iseuaccess)
-				- [setUserConsentListener](#setuserconsentlistener) 
-				- [setCoppaChildDirected](#setcoppachilddirected-deprecated)
-				- [isCoppaChildDirected](#iscoppachilddirected-deprecated)
 				- [setChildDirected](#setchilddirected)
 				- [isChildDirected](#ischilddirected)
-				- [setUnderAgeofConsent](#setunderageofconsent)
+				- [setUnderAgeOfConsent](#setunderageofconsent)
 	- Enum
 		- [ConsentStatus](#consentstatus)
 		- [UnderAgeOfCosent](#underageofconsent)
@@ -105,7 +104,6 @@
 		      	- [remainingTime](#remainingtime)
 
 ## Java Docs for Android
-
 - [VAMPCocos2dx](#vampcocos2dx)
 	- Methods
 		- [init](#init)
@@ -116,11 +114,10 @@
 C++ Docs for Android and iOS
 ===
 
-# v3 API
-## VAMPCocosSDK
+# VAMPCocosSDK
 ### Constructor
 ~~~c++
-VAMPCocosSDK(const char *placementId)
+VAMPCocosSDK(const std::string& placementId)
 ~~~
 VAMPCocosSDKクラスの初期化を実行します。広告枠IDを引数に指定してください
 
@@ -137,8 +134,8 @@ static void setTestMode(bool isTestEnabled)
 **true**を指定すると収益が発生しないテスト広告が配信されます。    
 ストアに申請する場合は**コメントアウト**か**false**に設定してください。    
 各アドネットワークのテストモードと連動します。  
-対象（Android）: AdMob、AppLovin、maio、nend（manifestに記載が必要）、UnityAds、Mintegral  
-対象（iOS）: AdMob、AppLovin、FAN、maio、nend、UnityAds、Mintegral  
+対象（Android）: AdMob、maio、nend（manifestに記載が必要）、UnityAds、FAN、FIVE  
+対象（iOS）: AdMob、FAN、maio、nend、UnityAds、LINEAds  
 デフォルト（設定していない場合）はfalse。RTB案件は配信されません。
 
 |Parameters||
@@ -163,8 +160,8 @@ static void setDebugMode(bool isDebugEnabled)
 ~~~
 ログを詳細に出力するデバッグモードを設定します。  
 各アドネットワークのデバッグモードと連動します。  
-対象（Android）: RTB、AppLovin、nend（manifestに追記が必要）、Tapjoy、UnityAds、Mintegral  
-対象（iOS）: RTB、AppLovin、FAN、nend、UnityAds、Vungle、Tapjoy、TikTok
+対象（Android）: RRTB、AppLovin、nend（manifestに追記が必要）、Tapjoy、UnityAds、FAN  
+対象（iOS）: RTB、AppLovin、FAN、nend、UnityAds、Tapjoy、Pangle  
 デフォルト（設定していない場合）はfalseです。
 
 |Parameters||
@@ -196,13 +193,13 @@ static void setMediationTimeout(int timeout)
 
 #### sdkVersion
 ~~~c++
-static const char *sdkVersion()
+static const std::string sdkVersion()
 ~~~
 VAMP SDKのSDKバージョンを返します。この返却される値は、Androidの場合はVAMP.aarのバージョン、iOSの場合はVAMP.frameworkのバージョンになります。
 
 |Returns||
 |:--|:--|
-|const char\*|VAMPSDKのSDKバージョン|
+|const std::string|VAMPSDKのSDKバージョン|
 ***
 
 #### supportedOSVersion
@@ -227,13 +224,17 @@ VAMP SDKがサポートするOSバージョンか確認できます。
 |bool|VAMP SDKがサポートするOSバージョンならば**true**、そうでなければ**false**|
 ***
 
-#### getCountryCode
+#### getLocation
 ~~~c++
-static void getCountryCode()
+static void getLocation(const GetLocationCallback callback)
 ~~~
-2文字の国コード（JP、USなど[ISO3166-1](https://ja.wikipedia.org/wiki/ISO_3166-1)）を取得します。  
-IPから国を判別できなかった、リクエストがタイムアウトしたなど、正常に値が返せないケースは"99"を返却します。  
-結果はGetCountryCodeListenerを通じて返却されます。このメソッドを呼び出す前にsetGetCountryCodeListenerメソッドでリスナーを登録してください
+国の情報(国コード、地域)を取得します。  
+取得できる情報については、[Location](#location)をご覧ください。  
+結果はcallbackを通じて返却されます。
+|Parameters||
+|:--|:--|
+|callback|GetLocationCallback(std::function<void(const Location& location>) 型のコールバック|
+
 ***
 
 #### preload
@@ -276,95 +277,81 @@ void show()
 
 #### setVAMPListener
 ~~~c++
-static void setVAMPListener(VAMPListener *listener)
+void setVAMPListener(VAMPListener *listener)
 ~~~
-VAMPListenerクラスを継承したクラスのインスタンスを指定します。指定インスタンスに対してVAMPからのメッセージが通知されます。
+VAMPListenerクラスを継承したクラスのインスタンスを指定します。指定インスタンスに対してVAMPからのメッセージが通知されます。  
 
 |Parameters||
 |:--|:--|
-|listener|VAMPListenerクラスを継承したクラスのインスタンス|
+|listener|VAMPListenerクラスを継承したクラスのポインタ|
 ***
 
-#### setGetCountryCodeListener
-~~~c++
-static void setGetCountryCodeListener(GetCountryCodeListener *listener)
-~~~
-GetCountryCodeListenerクラスを継承したクラスのインスタンスを指定します。指定インスタンスに対してgetCountryCodeメソッドの結果が通知されます。
-
-|Parameters||
-|:--|:--|
-|listener|GetCountryCodeListenerクラスを継承したクラスのインスタンス|
-
-***
 ## VAMPListener
 VAMPからのメッセージを受け取るインタフェースです。メッセージを受け取りたいクラスでこのクラスを継承して適宜メソッドをオーバーライドしてください。
 
 ### Methods
 #### onVampReceive
 ~~~c++
-virtual void onVampReceive(const char *placementId, const char *adnwName)
+virtual void onVampReceive(const Ad& ad)
 ~~~
 広告表示が可能になると通知されます。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
-|adnwName|アドネットワーク名|
+|ad|[Ad](#ad) オブジェクト|
 ***
 
 #### onVampComplete
 ~~~c++
-virtual void onVampComplete(const char *placementId, const char *adnwName)
+virtual void onVampComplete(const Ad& ad)
 ~~~
 動画広告の再生が完了すると通知されます。インセンティブを付与する判定基準となります。  
 ユーザが途中で再生をスキップしたり、動画視聴をキャンセルすると通知されません。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
-|adnwName|アドネットワーク名|
+|ad|[Ad](#ad) オブジェクト|
 ***
 
 #### onVampClose
 ~~~c++
-virtual void onVampClose(const char *placementId, const char *adnwName)
+virtual void onVampClose(const Ad& ad)
 ~~~
 動画プレーヤー、エンドカードが閉じられたタイミングで通知されます。  
 ユーザキャンセルなどの場合も通知されますので、インセンティブ付与はonVampCompleteで判定してください。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
-|adnwName|アドネットワーク名|
+|ad|[Ad](#ad) オブジェクト|
 ***
 
 #### onVampFailedToLoad
 ~~~c++
-virtual void onVampFailedToLoad(const char *placementId, int errorCode)
+virtual void onVampFailedToLoad(const Ad& ad, const error::Error err)
 ~~~
 広告のロード時に発生したエラーが通知されます。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
+|ad|[Ad](#ad) オブジェクト|
 |errorCode|[Error](#error)を参照|
 ***
 
 #### onVampFailedToShow
 ~~~c++
-virtual void onVampFailedToShow(const char *placementId, int errorCode)
+virtual void onVampFailedToShow(const Ad& ad, error::Error err)
 ~~~
 広告の表示時に発生したエラーが通知されます。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
+|ad|[Ad](#ad) オブジェクト|
 |errorCode|[Error](#error)を参照|
 ***
 
 #### onVampExpired
 ~~~c++
-virtual void onVampExpired(const char *placementId)
+virtual void onVampExpired(const std::string& placementId)
 ~~~
 ロード完了から1時間以内に広告の表示がされなかったときに通知されます。  
 この通知を受け取った場合は再度広告のロードからやりなおしてください。
@@ -376,42 +363,28 @@ virtual void onVampExpired(const char *placementId)
 
 #### onVampLoadStart
 ~~~c++
-virtual void onVampLoadStart(const char *placementId, const char *adnwName)
+virtual void onVampLoadStart(const Ad& ad)
 ~~~
 アドネットワークごとの広告取得が開始されたときに通知されます。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
-|adnwName|アドネットワーク名|
+|ad|[Ad](#ad) オブジェクト|
 ***
 
 #### onVampLoadResult
 ~~~c++
-virtual void onVampLoadResult(const char *placementId, bool success, const char *adnwName, const char *msg)
+virtual void onVampLoadResult(const Ad& ad, bool success, const std::string& msg)
 ~~~
 アドネットワークごとの広告取得結果が通知されます。取得の成功/失敗に関わらず通知されます。
 
 |Parameters||
 |:--|:--|
-|placementId|広告枠ID|
+|ad|[Ad](#ad) オブジェクト|
 |success|広告の取得に成功したならば**true**、そうでなければ**false**|
-|adnwName|アドネットワーク名|
 |msg|失敗時の理由など|
 
-## GetCountryCodeListener
-VAMPCocosSDK::getCountryCodeメソッドの結果を受け取るインタフェースです。結果を受け取りたいクラスでこのクラスを継承して適宜メソッドをオーバーライドしてください。
-
-### Methods
-#### onVampGetCountryCode
-~~~c++
-virtual void onVampGetCountryCode(const char *countryCode)
-~~~
-VAMPCocosSDK::getCountryCodeメソッドの取得結果が通知されます。
-​         
-|Parameters||
-|:--|:--|
-|countryCode|2文字の国コード（JP、USなど[ISO3166-1](https://ja.wikipedia.org/wiki/ISO_3166-1)）。IPから国を判別できなかった、リクエストがタイムアウトしたなど、正常に値が返せないケースは**"99"**|
+***
 
 ## ConfigurationManager
 ### Methods
@@ -437,34 +410,81 @@ bool isPlayerCancelable
 
 #### playerAlertTitleText
 ~~~c++
-const char *playerAlertTitleText
+std::string playerAlertTitleText
 ~~~
 キャンセル機能が有効のときに表示するアラートダイアログのタイトルを設定します。この設定は一部のアドネットワークのみ有効です。  
-デフォルトは**NULL**です。
 ***
 
 #### playerAlertBodyText
 ~~~c++
-const char *playerAlertBodyText
+std::string playerAlertBodyText
 ~~~
 キャンセル機能が有効のときに表示するアラートダイアログの本文を設定します。この設定は一部のアドネットワークのみ有効です。  
-デフォルトは**NULL**です。
 ***
 
 #### playerAlertCloseButtonText
 ~~~c++
-const char *playerAlertCloseButtonText
+std::string playerAlertCloseButtonText
 ~~~
 キャンセル機能が有効のときに表示するアラートダイアログの終了ボタンのテキストを設定します。この設定は一部のアドネットワークのみ有効です。  
-デフォルトは**NULL**です。
 ***
 
 #### playerAlertContinueButtonText
 ~~~c++
-const char *playerAlertContinueButtonText
+std::string playerAlertContinueButtonText
 ~~~
 キャンセル機能が有効のときに表示するアラートダイアログの継続視聴ボタンのテキストを設定します。この設定は一部のアドネットワークのみ有効です。  
-デフォルトは**NULL**です。
+***
+
+## Location
+### Members
+#### countryCode
+~~~c++
+std::string countryCode
+~~~
+国コード  
+2文字の国コード(JP,USなど)を取得します。  
+
+IPから国を判別できなかった、リクエストがタイムアウトしたなど、  
+正常に値が返せない場合は"99"が返却されます。  
+
+[UnityPluginで国判定するサンプル](https://gist.github.com/mukae-ss/9131fa350e09db77dbab247500c94750)
+***
+
+#### region
+~~~c++
+std::string region
+~~~
+
+地域コード  
+  
+地域コードはISO_3166-2に準拠したコードを返します。  
+[ISO_3166-2(JP)](https://en.wikipedia.org/wiki/ISO_3166-2:JP)  
+[ISO_3166-2(US)](https://en.wikipedia.org/wiki/ISO_3166-2:US)  
+***
+
+## Ad
+### Members
+#### placementId
+~~~c++
+std::string placementId
+~~~
+広告枠ID
+***
+
+#### adnwName
+~~~c++
+std::string adnwName
+~~~
+アドネットワーク名  
+[onVampFailedToLoad](#onvampfailedtoload) 発生時は空文字になります。
+
+***
+#### seqId
+~~~c++
+std::string seqId
+~~~
+リクエスト毎にユニークなID
 ***
 
 ## Error
@@ -495,7 +515,7 @@ using namespace vamp::targeting;
 
 ...省略...
 
-auto targeting =Targeting();
+auto targeting = Targeting();
 
 // 性別をセットします (Unknown/Male/Female)
 targeting.gender = targeting::Female;
@@ -564,20 +584,6 @@ Birthday birthday
 |Male|男性|
 |Female|女性|
 
-## UserConsentListener
-PrivacySettings::isEUAccessメソッドの結果を受け取るインタフェースです。結果を受け取りたいクラスでこのクラスを継承して適宜メソッドをオーバーライドしてください。
-
-### Methods
-#### onVampUserConsentRequired
-~~~c++
-virtual void onVampUserConsentRequired(bool isRequired)
-~~~
-EU圏からのアクセスかどうかを通知します。
-
-|Parameters||
-|:--|:--|
-|isRequired|EU圏からのアクセスならば**true**、そうでなければ**false**|
-
 ## PrivacySettings
 ### Methods
 #### setUserConsent
@@ -593,50 +599,19 @@ static void setUserConsent(ConsentStatus consentStatus)
 
 #### isEUAccess
 ~~~c++
-static void isEUAccess()
+static void isEUAccess(const UserConsentCallback callback)
 ~~~
+
 EU圏内からのアクセスか判定します。  
-結果はUserConsentListenerを通じて返却されます。このメソッドを呼び出す前にsetUserConsentListenerメソッドでリスナーを登録してください
-***
-
-#### setUserConsentListener
-~~~c++
-static void setUserConsentListener(UserConsentListener *listener)
-~~~
-UserConsentListenerクラスを継承したクラスのインスタンスを指定します。指定インスタンスに対してisEUAccessメソッドの結果が通知されます。
+IPを元に以下の国からのアクセスかを判定します。  
+ベルギーBE, ブルガリアBG, チェコCZ, デンマークDK,ドイツDE, エストニアEE, アイルランドIE, ギリシャGR, スペインES, フランスFR, クロアチアHR, イタリアIT, キプロスCY, ラトビアLV, リトアニアLT, ルクセンブルクLU, ハンガリーHU, マルタMT, オランダNL, オーストリアAT, ポーランドPL, ポルトガルPT, ルーマニアRO, スロベニアSI, スロバキアSK, フィンランドFI, スウェーデンSE, イギリスGB、アイスランドIS、リヒテンシュタインLI、ノルウエーNO、ギアナGF、ポリネシアPF、フランス領南方・南極地域TF、サン・マルタン（フランス領）MF、シント・マールテン（オランダ領）SX、イギリス領ヴァージン諸島VG、イギリス領インド洋地域IO
+※IPから国が判別できなかった場合もYESに判定されます。  
 
 |Parameters||
 |:--|:--|
-|listener|UserConsentListenerクラスを継承したクラスのインスタンス|
-***
+|callback|UserConsentCallback(std::function<void(bool isRequired)>)型のコールバック|
 
-#### setCoppaChildDirected (deprecated)
-~~~c++
-static void setCoppaChildDirected(bool childDirected);
-~~~
-特定の年齢未満のユーザからのアクセスかどうかを設定します。  
-**YES**に設定した場合はIDFAを送りません。  
-COPPA、GDPRでは特定の年齢未満のユーザに対するデータの取り扱いについていくつかの義務が課せられています。  
-これらの対象の国のユーザが特定の年齢未満の場合にはYESを設定してください。  
-以下のアドネットワークの特定の年齢未満のユーザからのアクセスかどうかを設定する機能と連動します。  
-(AdMob、FAN、Tapjoy、AppLovin)  
-※ v3.1.3から[setChildDirected](#setchilddirected)が追加されたので非推奨
 
-|Parameters||
-|:--|:--|
-|childDirected|ユーザの年齢が特定の年齢未満かどうか|
-***
-
-#### isCoppaChildDirected (deprecated)
-~~~c++
-static bool isCoppaChildDirected();
-~~~
-setCoppaChildDirectedで設定した値を取得します。  
-※ v3.1.3から[setChildDirected](#setchilddirected)が追加されたので非推奨
-
-|Returns||
-|:--|:--|
-|bool|setCoppaChildDirectedで設定した値。|
 ***
 
 #### setChildDirected
@@ -644,11 +619,11 @@ setCoppaChildDirectedで設定した値を取得します。
 static void setChildDirected(bool childDirected);
 ~~~
 特定の年齢未満のユーザからのアクセスかどうかを設定します。  
-**YES**に設定した場合はIDFAを送りません。  
+**true**に設定した場合はIDFAを送りません。  
 COPPA、GDPRでは特定の年齢未満のユーザに対するデータの取り扱いについていくつかの義務が課せられています。  
-これらの対象の国のユーザが特定の年齢未満の場合にはYESを設定してください。  
+これらの対象の国のユーザが特定の年齢未満の場合にはtrueを設定してください。  
 以下のアドネットワークの特定の年齢未満のユーザからのアクセスかどうかを設定する機能と連動します。  
-(AdMob、FAN、Tapjoy、AppLovin)  
+(AdMob、FAN、Tapjoy、AppLovin、LINEAds、Pangle)
 
 |Parameters||
 |:--|:--|
@@ -672,7 +647,7 @@ static void setUnderAgeOfConsent(UnderAgeOfConsent underAgeOfConsent);
 ~~~
 GDPRの対象ユーザで特定の年齢未満であるかどうかを設定します。  
 以下のアドネットワークと連動します。  
-(AdMob、AppLovin、Tapjoy)  
+(AdMob、AppLovin、Tapjoy、LINEAds)  
 
 |Paremeters||
 |:--|:--|
@@ -693,12 +668,13 @@ GDPRの対象ユーザで特定の年齢未満であるかどうかを設定し�
 |Unknown|不明（ユーザが同意も拒否もしていない状態）|
 |Accepted|ユーザが同意した|
 |Denied|ユーザが拒否した|
+***
 
 ## FrequencyCap
 ### Methods
 #### setFrequencyCap
 ~~~c++
-static void setFrequencyCap(const char *placementId, unsigned int impressions, unsigned int minutes)
+static void setFrequencyCap(const std::string& placementId, unsigned int impressions, unsigned int minutes)
 ~~~
 指定したい時間内に何回広告を表示するかを設定します。
 
@@ -711,7 +687,7 @@ static void setFrequencyCap(const char *placementId, unsigned int impressions, u
 
 #### clearFrequencyCap
 ~~~c++
-static void clearFrequencyCap(const char *placementId)
+static void clearFrequencyCap(const std::string& placementId)
 ~~~
 フリークエンシーキャップを解除します。
 
@@ -722,7 +698,7 @@ static void clearFrequencyCap(const char *placementId)
 
 #### isFrequencyCapped
 ~~~c++
-static bool isFrequencyCapped(const char *placementId)
+static bool isFrequencyCapped(const std::string& placementId)
 ~~~
 キャップにかかっていたらtrueを返します。
 
@@ -737,7 +713,7 @@ static bool isFrequencyCapped(const char *placementId)
 
 #### getFrequencyCappedStatus
 ~~~c++
-static FrequencyCappedStatus getFrequencyCappedStatus(const char *placementId)
+static FrequencyCappedStatus getFrequencyCappedStatus(const std::string& placementId)
 ~~~
 キャップ状況を返します。
 
@@ -752,7 +728,7 @@ static FrequencyCappedStatus getFrequencyCappedStatus(const char *placementId)
 
 #### resetFrequencyCap
 ~~~c++
-static void resetFrequencyCap(const char *placementId)
+static void resetFrequencyCap(const std::string& placementId)
 ~~~
 指定した広告枠IDのフリークエンシーキャップの設定を解除します。
 
@@ -802,8 +778,8 @@ unsigned int impressions
 unsigned int remainingTime
 ~~~
 キャップにかかっている場合、次に試聴回数がリセットされるまでの残り時間。
-***
 
+***
 Java Docs for Android
 ===
 

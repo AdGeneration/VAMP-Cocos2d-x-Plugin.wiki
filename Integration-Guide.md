@@ -7,9 +7,9 @@
 
 |               |  ver.  |
 | :-----------: | :----: |
-|   cocos2d-x   | 3.15.1 |
-|     Xcode     |  10.1  |
-| AndroidStudio | 3.1.4  |
+|   cocos2d-x   | 3.15.1|
+|     Xcode     |  11.5  |
+| AndroidStudio | 3.5.3  |
 |  Android NDK  |  r14b  |
 
 #### 対応OSバージョン
@@ -17,13 +17,12 @@
 |             |ver.          |
 |:-----------:|:------------:|
 |iOS	       |9.0+          |
-|Android	    |4.1+          |
+|Android	    |4.4+          |
 
 ## 1. VAMPCocos2dxプラグインとVAMPを含めた各社アドネットワークのSDKをダウンロード
 - VAMP Cocos2d-x Plugin
-	
-	https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases
-	
+
+    https://github.com/AdGeneration/VAMP-Cocos2d-x-Plugin/releases  
 - VAMP Android SDK
 	
 	https://github.com/AdGeneration/VAMP-Android-SDK/releases	
@@ -34,8 +33,7 @@
 #### VAMPCocos2dx.zipファイルの内容
 
 ```
-- android/
-	- VAMPCocos2dx-[Version].jar	... Android用ライブラリ
+- java/	　　　　　　　　　　　　            ... Android用javaファイル
 - ios/
 	- VAMPCocos2dx.framework	... iOS用ライブラリ
 - src/
@@ -51,7 +49,7 @@
 
 	[3. AndroidManifest.xmlの設定]まで実施します。
 
-1. VAMPCocos2dx-[Version].jarをlibsフォルダに入れる
+1. java/*.javaをAndroidプロジェクトのsrcフォルダに入れる(javaフォルダの中をフォルダ毎コピー)
 	
 1. VAMPConnection.hおよびVAMPConnection.cppをClassesフォルダに入れる
 	
@@ -67,29 +65,6 @@
 	```
 	
 	*Classesフォルダへのパスは環境に合わせて適宜書き換えてください。
-
-1. `AppActivity`に以下の実装例のようにVAMPCocos2dxの初期化/終了処理を追記
-	
-	~~~java
-	public class AppActivity extends Cocos2dxActivity {
-		
-	    @Override
-	    protected void onCreate(Bundle savedInstanceState) {
-	        super.onCreate(savedInstanceState);
-	
-	        // 初期化
-	        VAMPCocos2dx.init(this);
-	    }
-	
-	    @Override
-	    protected void onDestroy() {
-	        super.onDestroy();
-	
-	        // 終了
-	        VAMPCocos2dx.fin();
-	    }
-	}
-	~~~
 
 ### Proguardの設定
 
@@ -152,30 +127,30 @@ public:
     
 private:
     // VAMPオブジェクト
-    vamp::VAMPCocosSDK *vamp;
+    std::unique_ptr<vamp::VAMPCocosSDK> vamp_;
     // 広告枠ID
-    std::string placementId;
-    
+    std::string placementId_;
+
+private:
     //
     // オーバーライドするVAMPListenerクラスのメソッド
     //
     
-    virtual void onVampReceive(const char *placementId, const char *adnwName);
+    virtual void onVampReceive(const vamp::Ad& ad);
 
-    virtual void onVampComplete(const char *placementId, const char *adnwName);
+    virtual void onVampComplete(const vamp::Ad& ad);
 
-    virtual void onVampClose(const char *placementId, const char *adnwName);
+    virtual void onVampClose(const vamp::Ad& ad);
 
-    virtual void onVampFailedToLoad(const char *placementId, int errorCode);
+    virtual void onVampFailedToLoad(const vamp::Ad& ad, const vamp::error::Error error);
 
-    virtual void onVampFailedToShow(const char *placementId, int errorCode);
+    virtual void onVampFailedToShow(const vamp::Ad& ad, const vamp::error::Error error);
 
-    virtual void onVampExpired(const char *placementId);
+    virtual void onVampExpired(const std::string& placementId);
 
-    virtual void onVampLoadStart(const char *placementId, const char *adnwName);
+    virtual void onVampLoadStart(const vamp::Ad& ad);
 
-    virtual void
-    onVampLoadResult(const char *placementId, bool success, const char *adnwName, const char *msg);
+    virtual void onVampLoadResult(const vamp::Ad& ad, bool success, const std::string& msg);
 };
 ~~~
 
@@ -194,16 +169,16 @@ bool SampleScene::init() {
     
     // 広告枠IDをセットしてください
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
-    this->placementId = "*****";	// Android用
+    placementId_ = "*****";	// Android用
 #elif (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
-    this->placementId = "*****";	// iOS用
+    placementId_ = "*****";	// iOS用
 #endif
     
-    // VAMPリスナーを登録します
-    VAMPCocosSDK::setVAMPListener(this);
-    
     // VAMPネイティブインタフェースを初期化し、メンバ変数に格納します
-    this->vamp = new VAMPCocosSDK(this->placementId.c_str());
+    vamp_.reset(new VAMPCocosSDK(placementId_));
+
+    // VAMPリスナーを登録します
+    vamp_->setVAMPListener(this);
     
     // loadボタンの実装
     auto loadButton = ui::Button::create();
@@ -211,9 +186,9 @@ bool SampleScene::init() {
     loadButton->addTouchEventListener([&](Ref *pSender, ui::Widget::TouchEventType type) {
     
         if (type == ui::Widget::TouchEventType::ENDED) {
-            if (!this->vamp->isReady()) {
+            if (!vamp_->isReady()) {
                 // リワード広告の読み込みを開始します
-                this->vamp->load();
+                vamp_->load();
             }
         }
     });
@@ -226,13 +201,13 @@ bool SampleScene::init() {
         
         if (type == ui::Widget::TouchEventType::ENDED) {
             // 広告表示の準備ができているか判定します
-            if (this->vamp->isReady()) {
+            if (vamp_->isReady()) {
                 // リワード広告を表示します
-                this->vamp->show();
+                vamp_->show();
             }
         }
     });
-    this->addChild(showButton);
+    this->addChild(showButton ,1);
     
     return true;
 }
@@ -241,14 +216,6 @@ void SampleScene::onExit() {
     Scene::onExit();
     
     // 終了処理
-    
-    if (this->vamp != NULL) {
-        delete this->vamp;
-        this->vamp = NULL;
-    }
-    
-    // VAMPリスナーを解除します
-	VAMPCocosSDK::setVAMPListener(NULL);
 }
 
 //
@@ -256,45 +223,44 @@ void SampleScene::onExit() {
 //
 
 // ロードが完了し、広告表示できる状態になったた時に通知されます
-void SampleScene::onVampReceive(const char *placementId, const char *adnwName) {
-	// Something to do
+void SampleScene::onVampReceive(const Ad& ad) {
+	  // Something to do
 }
 
 // インセンティブ付与可能になったタイミングで通知されます
-void SampleScene::onVampComplete(const char *placementId, const char *adnwName) {
-	// Something to do
+void SampleScene::onVampComplete(const Ad& ad) {
+  	// Something to do
 }
 
 // 広告が閉じられた時に通知されます。
 // ユーザキャンセルなども含まれるのため、インセンティブ付与はonVampCompleteで判定してください
-void SampleScene::onVampClose(const char *placementId, const char *adnwName) {
+void SampleScene::onVampClose(const Ad& ad) {
 	// Something to do
 }
 
 // 広告のロード時に発生したエラーが通知されます
-void VideoSingle1Scene::onVampFailedToLoad(const char *placementId, int errorCode) {
+void VideoSingle1Scene::onVampFailedToLoad(const Ad& ad, const error::Error error) {
 	// Something to do
 }
 
 // 広告の表示時に発生したエラーが通知されます
-void VideoSingle1Scene::onVampFailedToShow(const char *placementId, int errorCode) {
+void VideoSingle1Scene::onVampFailedToShow(const Ad& ad, const error::Error error) {
 	// Something to do
 }
 
 // 広告準備完了から55分経つと取得した広告の表示はできてもRTBの収益は発生しません。
 // この通知を受け取ったら、もう一度loadからやり直す必要があります
-void SampleScene::onVampExpired(const char *placementId) {
-	// Something to do
+void SampleScene::onVampExpired(const std::string& placementId) {
+	  // Something to do
 }
 
 // アドネットワークごとの広告取得が開始された時に通知されます
-void SampleScene::onVampLoadStart(const char *placementId, const char *adnwName) {
-	// Something to do
+void SampleScene::onVampLoadStart(const Ad& ad) {
+  	// Something to do
 }
 
 // アドネットワークごとの広告取得結果が通知されます(成功/失敗どちらも通知)
-// この通知をもとにshowしないようにしてください。showする判定はonVampReceiveを受け取ったタイミングで判断してください
-void SampleScene::onVampLoadResult(const char *placementId, bool success, const char *adnwName, const char *msg) {
+void SampleScene::onVampLoadResult(const Ad& ad, bool success, const std::string& msg) {
 	// Something to do
 }
 ~~~
@@ -331,11 +297,4 @@ bool SampleScene::init() {
 [Android向けの注意事項](https://github.com/AdGeneration/VAMP-Android-SDK/wiki/VAMP-Android-SDK-Manual#9-%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85)
 
 ### iOS
-#### MoPub SDKの導入について
-MoPub SDKの導入の仕方については以下のサイトを参照してください。  
-https://developers.mopub.com/docs/ios/getting-started/  
-なお、アプリケーションがManual Reference Counting (MRC)を利用している場合は、[For Applications that use MRC](https://developers.mopub.com/docs/ios/getting-started/#for-applications-that-use-mrc)を参考にプロジェクトの設定を修正してください。
-
-
-#### その他
 [iOS向けの注意事項](https://github.com/AdGeneration/VAMP-iOS-SDK/wiki/VAMP-iOS-Integration-Guide#9-%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85)
